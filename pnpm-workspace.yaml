@@ -1,10 +1,6 @@
 ignoreWorkspaceRootCheck: true
 catalogMode: prefer
-
 minimumReleaseAgeExcludePrune: true
-minimumReleaseAgeExclude:
-  - '@antfu/skills@0.1.0'
-
 trustPolicy: no-downgrade
 
 update:

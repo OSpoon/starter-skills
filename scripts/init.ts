@@ -35,14 +35,24 @@ const licensePath = join(root, 'LICENSE.md')
 const fundingPath = join(root, '.github/FUNDING.yml')
 const previousName = pkg.name
 const previousDescription = pkg.description
-const currentAuthor = typeof pkg.author === 'object' ? pkg.author : undefined
-const initialAuthor = typeof pkg.author === 'string' ? pkg.author : currentAuthor?.name ?? 'OSpoon'
+const currentAuthor = typeof pkg.author === 'object'
+  ? pkg.author
+  : undefined
+const initialAuthor = typeof pkg.author === 'string'
+  ? pkg.author
+  : currentAuthor?.name ?? 'OSpoon'
 const currentRepository = pkg.repository?.url.replace(/^git\+/u, '').replace(/\.git$/u, '')
-const currentRepositoryInfo = currentRepository ? parseGitHubRepository(currentRepository) : undefined
+const currentRepositoryInfo = currentRepository
+  ? parseGitHubRepository(currentRepository)
+  : undefined
 const currentGithubUsername = currentAuthor?.url?.match(/^https:\/\/github\.com\/([\w-]+)\/?$/u)?.[1]
 const suggestedName = basename(root).toLowerCase().replace(/[^a-z0-9._-]+/gu, '-').replace(/^[._-]+/u, '') || 'my-project'
-const initialName = previousName === 'pkg-placeholder' ? suggestedName : previousName
-const initialDescription = previousDescription === '_description_' ? '' : previousDescription
+const initialName = previousName === 'pkg-placeholder'
+  ? suggestedName
+  : previousName
+const initialDescription = previousDescription === '_description_'
+  ? ''
+  : previousDescription
 const initialGithubUsername = currentGithubUsername ?? currentRepositoryInfo?.owner ?? 'OSpoon'
 const initialRepository = previousName === 'pkg-placeholder'
   ? `https://github.com/${currentRepositoryInfo?.owner ?? 'owner'}/${initialName.split('/').at(-1)}`
@@ -62,23 +72,31 @@ const answers = await group({
     message: 'Package description',
     initialValue: initialDescription,
     placeholder: 'A short description',
-    validate: value => value?.trim() && !/[\r\n]/u.test(value) ? undefined : 'Enter a one-line description.',
+    validate: value => value?.trim() && !/[\r\n]/u.test(value)
+      ? undefined
+      : 'Enter a one-line description.',
   }),
   author: () => text({
     message: 'Author name',
     initialValue: initialAuthor,
-    validate: value => value?.trim() && !/[\r\n<>]/u.test(value) && !['[', ']', '\\'].some(char => value.includes(char)) ? undefined : 'Enter a valid author name.',
+    validate: value => value?.trim() && !/[\r\n<>]/u.test(value) && !['[', ']', '\\'].some(char => value.includes(char))
+      ? undefined
+      : 'Enter a valid author name.',
   }),
   githubUsername: () => text({
     message: 'GitHub username',
     initialValue: initialGithubUsername,
-    validate: value => value && value.length <= 39 && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/u.test(value) ? undefined : 'Enter a valid GitHub username.',
+    validate: value => value && value.length <= 39 && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/u.test(value)
+      ? undefined
+      : 'Enter a valid GitHub username.',
   }),
   repository: () => text({
     message: 'GitHub repository URL',
     initialValue: initialRepository,
     placeholder: 'https://github.com/owner/repo',
-    validate: value => value && parseGitHubRepository(value) ? undefined : 'Enter a GitHub repository URL in https://github.com/owner/repo format.',
+    validate: value => value && parseGitHubRepository(value)
+      ? undefined
+      : 'Enter a GitHub repository URL in https://github.com/owner/repo format.',
   }),
 }, {
   onCancel() {
@@ -112,7 +130,9 @@ pkg.bugs = { url: `${repositoryUrl}/issues` }
 function updateProjectText(content: string) {
   return content
     .replaceAll('repo/pkg-placeholder', repositoryPath)
-    .replaceAll(currentRepositoryInfo ? `${currentRepositoryInfo.owner}/${currentRepositoryInfo.name}` : 'OSpoon/pkg-placeholder', repositoryPath)
+    .replaceAll(currentRepositoryInfo
+      ? `${currentRepositoryInfo.owner}/${currentRepositoryInfo.name}`
+      : 'OSpoon/pkg-placeholder', repositoryPath)
     .replaceAll(previousName, name)
 }
 
@@ -120,9 +140,18 @@ const temporaryDirectory = await mkdtemp(join(root, '.init-'))
 const licenseCopyright = `Copyright (c) ${new Date().getFullYear()} ${author} <${githubProfile}>`
 const updates = [
   [packagePath, `${JSON.stringify(pkg, null, 2)}\n`],
-  [readmePath, updateProjectText(readme).replace(previousDescription || '_description_', () => description).replace(/^\[MIT\]\(\.\/LICENSE(?:\.md)?\) License © .+$/mu, `[MIT](./LICENSE.md) License © [${author}](${githubProfile})`)],
-  [contributingPath, updateProjectText(contributing)],
-  [licensePath, license.replace(/^Copyright \(c\) .*$/mu, licenseCopyright)],
+  [
+    readmePath,
+    updateProjectText(readme).replace(previousDescription || '_description_', () => description).replace(/^\[MIT\]\(\.\/LICENSE(?:\.md)?\) License © .+$/mu, `[MIT](./LICENSE.md) License © [${author}](${githubProfile})`),
+  ],
+  [
+    contributingPath,
+    updateProjectText(contributing),
+  ],
+  [
+    licensePath,
+    license.replace(/^Copyright \(c\) .*$/mu, licenseCopyright),
+  ],
   [fundingPath, `github: [${githubUsername}]\n`],
 ] as const
 const backups: Array<{ path: string, backup?: string }> = []
