@@ -37,7 +37,7 @@
     "test": "pnpm run build && vitest",
     "typecheck": "tsc",
     "ci": "pnpm run lint && pnpm run typecheck && pnpm run knip && pnpm run test --run",
-    "prepare": "git config core.hooksPath .githooks && simple-git-hooks && skills experimental_sync -y"
+    "prepare": "git config core.hooksPath .githooks && simple-git-hooks && (test -n \"$CI\" || skills experimental_sync -y)"
   },
   "scripts-info": {
     "build": "Bundle the skill's TypeScript example",
